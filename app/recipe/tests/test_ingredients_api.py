@@ -28,20 +28,20 @@ def create_user(email='user@example.com', password='testpass123'):
 
 class PublicIngredientsApiTests(TestCase):
     """Test unauthenticated API requests."""
-    
+
     def setUp(self):
         self.client = APIClient()
-    
+
     def test_auth_required(self):
         """Test auth is required for retrieving ingredients."""
         res = self.client.get(INGREDIENTS_URL)
-        
+
         self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
 
 
 class PrivateIngredientsApiTests(TestCase):
     """Test authenticated API requests."""
-    
+
     def setUp(self):
         self.user = create_user()
         self.client = APIClient()
@@ -75,11 +75,11 @@ class PrivateIngredientsApiTests(TestCase):
     def test_update_ingredient(self):
         """Test updating an ingredient."""
         ingredient = Ingredient.objects.create(user=self.user, name='Cilantro')
-        
+
         payload = {'name': 'Coriander'}
         url = detail_url(ingredient.id)
         res = self.client.patch(url, payload)
-        
+
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         ingredient.refresh_from_db()
         self.assertEqual(ingredient.name, payload['name'])
@@ -87,11 +87,10 @@ class PrivateIngredientsApiTests(TestCase):
     def test_delete_ingredient(self):
         """Test deleting an ingredient."""
         ingredient = Ingredient.objects.create(user=self.user, name='Lettuce')
-        
+
         url = detail_url(ingredient.id)
         res = self.client.delete(url)
-        
+
         self.assertEqual(res.status_code, status.HTTP_204_NO_CONTENT)
         ingredients = Ingredient.objects.filter(user=self.user)
         self.assertFalse(ingredients.exists())
-
